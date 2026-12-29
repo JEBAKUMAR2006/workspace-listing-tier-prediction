@@ -12,7 +12,7 @@ A supervised multi-class machine learning pipeline built to predict the pricing 
 
 ---
 
-## 🛠️ Feature Engineering Pipeline
+## 🛠️ Feature Engineering & Modeling Pipeline
 
 1. **Spatial & Coordinate Correction:**
    * Fixed swapped `geo_lat` and `geo_lon` values across 13 of the 16 metropolitan markets.
@@ -32,22 +32,27 @@ A supervised multi-class machine learning pipeline built to predict the pricing 
    * Engineered rating dispersion metrics (`score_mean`, `score_std`, `score_range`) and perceived value gaps (`score_overall - score_value`).
    * Multi-hot encoded the `facilities` list and extracted out-of-fold linear facility tier probabilities via `GroupKFold` Logistic Regression.
 
+5. **Regime-Aware Ensembling:**
+   * Combined **Operator-Proof LightGBM (V1 & V2)** with **CatBoost** using a **3-regime tuned routing strategy** (Exact Seen Operator, Familiar Operator, and Unseen Operator regimes) alongside post-processing threshold/prior tuning for Macro F1.
+
 ---
 
-## 📊 Validation Results: Seen vs. Unseen Operators (Macro F1)
+## 📊 Validation Results: Full Validation vs. Unseen-Operator Mirror (Macro F1)
 
-To mirror the test set's **95.29% unseen operator rate**, models were evaluated across three slices on the 20% validation split (`55,950` total rows): **Full Validation**, **Seen Operators** (`35,243` rows), and **Unseen-Operator Test Mirror** (`20,707` rows).
+To mirror the test set's **95.29% unseen operator rate**, all models were benchmarked on both the **Full Validation Set** (`55,950` rows) and the **Unseen-Operator Mirror** (`20,707` rows):
 
-| Model | Full Validation Macro F1 | Seen-Operator Macro F1 | Unseen-Operator Macro F1 (Test Mirror) |
-| :--- | :---: | :---: | :---: |
-| **Decision Tree** (Numeric Baseline) | `0.6443` | `<seen_dt>` | `<unseen_dt>` |
-| **LightGBM Baseline** (Naive Stratified TE) | `0.7412` | `<seen_lgb_base>` | `0.6823` |
-| **CatBoost Classifier** (3,000 iters + Domain FE) | `0.7513` | `<seen_cb>` | `0.7064` |
-| **Operator-Proof LightGBM (V1)** | `0.7521` | `<seen_op_v1>` | `<unseen_op_v1>` |
-| **Operator-Proof LightGBM (V2)** | `0.7483` | `<seen_op_v2>` | `<unseen_op_v2>` |
-| **Combined Operator-Proof LightGBM (V1 + V2)** | **`0.7528`** | **`<seen_comb>`** | **`<unseen_comb>`** |
+| Model | Full Validation Macro F1 | Unseen-Operator Mirror Macro F1 |
+| :--- | :---: | :---: |
+| **Decision Tree** (Numeric Baseline) | `0.6443` | `0.6230` |
+| **LightGBM Baseline** (Naive Stratified TE) | `0.7412` | `0.6823` |
+| **CatBoost (3000 iter)** | `0.7513` | `0.7064` |
+| **LightGBM Operator-Proof V1** | `0.7520` | `0.7088` |
+| **LightGBM Operator-Proof V2** | `0.7483` | `0.7090` |
+| **LightGBM Combined V1 + V2** | `0.7528` | `0.7120` |
+| **Ensemble (raw routing)** | **`0.7604`** | `0.7146` |
+| **Ensemble (3-regime, tuned)** | `0.7584` | **`0.7168`** |
 
-> **Key Takeaway:** While `LightGBM Baseline` and `CatBoost` perform well on seen operators, dropping `operator_ref` and relying on `GroupKFold` spatial KNN, location group target encoding, and block-level features prevents memorization and substantially boosts generalization on **Unseen Operators**.
+> **Key Takeaway:** Replacing naive target encoding with operator-proof `GroupKFold` features boosted Unseen-Operator Macro F1 from `0.6823` to `0.7120` (+0.0297), and **3-regime tuned ensembling** pushed generalization on unseen operators to **`0.7168`**.
 
 ---
 
