@@ -59,10 +59,8 @@ To mirror the test set's **95.29% unseen operator rate**, all models were benchm
 ## 📁 Repository Structure
 
 ```text
-├── notebooks/
-│   └── workspace-price-tier-classifier.ipynb   # Full EDA, feature engineering & modeling notebook
-├── README.md
-└── requirements.txt
+├── workspace-price-tier-classifier.ipynb   # Full EDA, feature engineering & modeling
+└── README.md
 ```
 
 ---
@@ -71,8 +69,8 @@ To mirror the test set's **95.29% unseen operator rate**, all models were benchm
 
 1. **Clone the repository:**
    ```bash
-   git clone https://github.com<your-username>/<your-repo-name>.git
-   cd <your-repo-name>
+  git clone https://github.com/JEBAKUMAR2006/workspace-listing-tier-prediction.git
+  cd workspace-listing-tier-prediction
    ```
 
 2. **Install dependencies:**
